@@ -129,8 +129,12 @@ function setAuthView(user){
 }
 $("signIn").onclick=async()=>{const email=$("authEmail").value.trim(),password=$("authPassword").value;const {data,error}=await sb.auth.signInWithPassword({email,password});$("authStatus").textContent=error?error.message:"Anmeldung erfolgreich.";if(data.user)setAuthView(data.user)};
 $("signUp").onclick=async()=>{const email=$("authEmail").value.trim(),password=$("authPassword").value;if(password.length<8){$("authStatus").textContent="Bitte ein Passwort mit mindestens 8 Zeichen eingeben.";return}const {data,error}=await sb.auth.signUp({email,password});$("authStatus").textContent=error?error.message:"Konto erstellt. Falls E-Mail-Bestätigung aktiviert ist, bitte zuerst den Link in der E-Mail anklicken.";if(data.session&&data.user)setAuthView(data.user)};
-$("signOut").onclick=async()=>{await sb.auth.signOut();setAuthView(null)};
-async function showPublic(tok){
+if ($("signOut")) {
+  $("signOut").onclick = async () => {
+    await sb.auth.signOut();
+    setAuthView(null);
+  };
+}async function showPublic(tok){
  $("dashboard").classList.add("hidden");$("authPanel").classList.add("hidden");$("publicPage").classList.remove("hidden");
  $("publicName").textContent="…";$("publicMessage").textContent="";$("publicPhoneBox").classList.add("hidden");
  const {data,error}=await sb.rpc("lookup_qr",{p_token:tok});
