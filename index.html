@@ -29,7 +29,17 @@ footer{text-align:center;color:#71818a;font-size:12px;padding:25px}
 <body>
 <header><div class="brand">FindMe Safe</div><div class="row" style="flex:0 1 190px"><select id="lang" aria-label="Language"><option value="de">Deutsch</option><option value="en">English</option><option value="fa">فارسی</option><option value="uk">Українська</option><option value="ru">Русский</option></select></div></header>
 <main id="app">
-<section id="dashboard">
+<section id="authPanel" class="card">
+<h2>Familienkonto</h2>
+<p>Bitte anmelden oder ein Konto erstellen. Die E-Mail-Adresse dient zur Anmeldung.</p>
+<label>E-Mail</label><input id="authEmail" type="email" autocomplete="email" required>
+<label>Passwort (mindestens 8 Zeichen)</label><input id="authPassword" type="password" autocomplete="current-password" minlength="8" required>
+<div class="row" style="margin-top:12px">
+<button id="signIn">Anmelden</button><button id="signUp" class="secondary">Konto erstellen</button>
+</div>
+<p id="authStatus" class="small" aria-live="polite"></p>
+</section>
+<section id="dashboard" class="hidden">
 <div class="card">
 <span class="pill" data-i18n="demo">DEMO VERSION</span>
 <h1 data-i18n="title">Ein QR-Code. Ein schneller Weg zu Hilfe.</h1>
@@ -90,6 +100,7 @@ footer{text-align:center;color:#71818a;font-size:12px;padding:25px}
 </main>
 <footer>FindMe Safe · MVP prototype · Demo data only</footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const translations={
 de:{demo:"DEMO VERSION",title:"Ein QR-Code. Ein schneller Weg zu Hilfe.",intro:"Erstellen Sie ein Testprofil und erzeugen Sie einen persönlichen QR-Code. Diese Demo speichert Daten nur in diesem Browser.",warning:"Wichtig: Verwenden Sie in dieser Demo keine echten Gesundheitsdaten, Privatadressen oder Telefonnummern.",create:"Personenprofil erstellen",firstName:"Vorname oder gewünschte Anrede",language:"Bevorzugte Sprache",helpText:"Kurzer Hilfetext",contact:"Telefon der Betreuungsperson (Demo)",showPhone:"Telefonnummer auf öffentlicher Hilfeseite anzeigen",generate:"Profil und QR-Code erstellen",yourQr:"Ihr QR-Code",empty:"Erstellen Sie zuerst ein Profil.",copy:"Link kopieren",preview:"Hilfeseite ansehen",download:"QR-Code herunterladen",scanTest:"Scan- und Benachrichtigungstest",scanDesc:"In dieser Demo wird eine Benachrichtigung nur simuliert. Es wird keine echte SMS oder E-Mail versendet.",simulate:"Test-Scan simulieren",needsHelp:"Diese Person benötigt Unterstützung",finderIntro:"Bitte sprechen Sie die Person freundlich an und bleiben Sie nach Möglichkeit bei ihr.",contactCare:"Betreuungsperson kontaktieren",call:"Anrufen",shareLocation:"Ihren Standort teilen?",locationExplain:"Nur wenn Sie zustimmen, versucht Ihr Browser, den Standort dieses Geräts anzuzeigen. In dieser Demo wird er nicht an einen Server übertragen.",allowLocation:"Standortfreigabe erlauben",emergency:"Bei unmittelbarer Gefahr rufen Sie 112 an. Bei einer vermissten Person informieren Sie die Polizei.",back:"Zur Demo zurück",saved:"Profil lokal gespeichert. QR-Code erstellt.",copied:"Link kopiert.",noProfile:"Bitte erstellen Sie zuerst ein Profil.",simulated:"Demo-Ereignis: Ein QR-Code wurde gescannt. In der echten App würde jetzt eine sichere Benachrichtigung an die hinterlegte Betreuungsperson ausgelöst.",locating:"Standort wird angefragt …",locationDenied:"Standort wurde nicht freigegeben oder ist nicht verfügbar.",locationReady:"Standortfreigabe erteilt. Demo zeigt die Koordinaten nur auf diesem Gerät.",notFound:"Profil nicht gefunden."},
@@ -98,22 +109,60 @@ fa:{demo:"نسخه نمایشی",title:"یک QR Code؛ راهی سریع‌تر 
 uk:{demo:"ДЕМО-ВЕРСІЯ",title:"Один QR-код. Швидший шлях до допомоги.",intro:"Створіть тестовий профіль і персональний QR-код. Демо зберігає дані лише в цьому браузері.",warning:"Важливо: не вводьте справжні медичні дані, домашні адреси чи номери телефонів.",create:"Створити профіль людини",firstName:"Ім’я або бажане звертання",language:"Бажана мова",helpText:"Коротке повідомлення з проханням про допомогу",contact:"Телефон опікуна (демо)",showPhone:"Показувати номер телефону на публічній сторінці",generate:"Створити профіль і QR-код",yourQr:"Ваш QR-код",empty:"Спочатку створіть профіль.",copy:"Копіювати посилання",preview:"Переглянути сторінку допомоги",download:"Завантажити QR-код",scanTest:"Тест сканування та сповіщення",scanDesc:"У демо сповіщення лише імітується. SMS або email не надсилаються.",simulate:"Імітувати сканування",needsHelp:"Цій людині може знадобитися допомога",finderIntro:"Будь ласка, доброзичливо зверніться до людини та, якщо можливо, залишайтеся поруч.",contactCare:"Зв’язатися з опікуном",call:"Зателефонувати",shareLocation:"Поділитися вашим місцезнаходженням?",locationExplain:"Лише за вашою згодою браузер спробує отримати місцезнаходження цього пристрою. У демо воно не надсилається на сервер.",allowLocation:"Дозволити передачу місцезнаходження",emergency:"У разі безпосередньої небезпеки телефонуйте 112. Про зниклу людину повідомте поліцію.",back:"Повернутися до демо",saved:"Профіль збережено локально. QR-код створено.",copied:"Посилання скопійовано.",noProfile:"Спочатку створіть профіль.",simulated:"Демо-подія: QR-код відскановано. У справжньому застосунку опікуну буде надіслано безпечне сповіщення.",locating:"Запитуємо місцезнаходження …",locationDenied:"Місцезнаходження не надано або недоступне.",locationReady:"Дозвіл на місцезнаходження надано. Координати відображаються лише на цьому пристрої.",notFound:"Профіль не знайдено."},
 ru:{demo:"ДЕМО-ВЕРСИЯ",title:"Один QR-код. Быстрый путь к помощи.",intro:"Создайте тестовый профиль и персональный QR-код. Демо хранит данные только в этом браузере.",warning:"Важно: не вводите настоящие медицинские данные, домашние адреса или номера телефонов.",create:"Создать профиль человека",firstName:"Имя или предпочтительное обращение",language:"Предпочитаемый язык",helpText:"Краткое сообщение с просьбой о помощи",contact:"Телефон опекуна (демо)",showPhone:"Показывать номер телефона на публичной странице",generate:"Создать профиль и QR-код",yourQr:"Ваш QR-код",empty:"Сначала создайте профиль.",copy:"Копировать ссылку",preview:"Открыть страницу помощи",download:"Скачать QR-код",scanTest:"Тест сканирования и уведомления",scanDesc:"В демо уведомление только имитируется. SMS или email не отправляются.",simulate:"Имитировать сканирование",needsHelp:"Этому человеку может понадобиться помощь",finderIntro:"Пожалуйста, доброжелательно обратитесь к человеку и, если возможно, оставайтесь рядом.",contactCare:"Связаться с опекуном",call:"Позвонить",shareLocation:"Поделиться вашим местоположением?",locationExplain:"Только с вашего согласия браузер запросит местоположение устройства. В демо оно не отправляется на сервер.",allowLocation:"Разрешить передачу местоположения",emergency:"При непосредственной опасности звоните 112. О пропавшем человеке сообщите в полицию.",back:"Вернуться к демо",saved:"Профиль сохранён локально. QR-код создан.",copied:"Ссылка скопирована.",noProfile:"Сначала создайте профиль.",simulated:"Демо-событие: QR-код отсканирован. В настоящем приложении опекуну будет отправлено защищённое уведомление.",locating:"Запрашиваем местоположение …",locationDenied:"Местоположение не предоставлено или недоступно.",locationReady:"Доступ к местоположению разрешён. Координаты отображаются только на этом устройстве.",notFound:"Профиль не найден."}
 };
-let lang="de", current=null;
+
+const SUPABASE_URL="https://vmffncxpzgxcdihzuyrs.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_04DrN_g4EFrtd6vOK697Tg_z9nxz4OT";
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+let lang="de", current=null, activeUser=null;
 const $=id=>document.getElementById(id);
 function t(k){return translations[lang][k]||translations.de[k]||k}
 function setLang(v){lang=v;document.documentElement.lang=v;document.documentElement.dir=v==="fa"?"rtl":"ltr";document.querySelectorAll("[data-i18n]").forEach(el=>{el.textContent=t(el.dataset.i18n)});$("lang").value=v}
 $("lang").addEventListener("change",e=>setLang(e.target.value));
-function token(){const a=new Uint8Array(18);crypto.getRandomValues(a);return [...a].map(x=>x.toString(16).padStart(2,"0")).join("")}
+function token(){const a=new Uint8Array(24);crypto.getRandomValues(a);return [...a].map(x=>x.toString(16).padStart(2,"0")).join("")}
+async function hashToken(value){const bytes=new TextEncoder().encode(value);const digest=await crypto.subtle.digest("SHA-256",bytes);return [...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 function getUrl(tok){const u=new URL(location.href);u.searchParams.set("profile",tok);u.hash="";return u.toString()}
-function loadProfile(tok){try{return JSON.parse(localStorage.getItem("fms:"+tok))}catch{return null}}
-function showPublic(tok){const p=loadProfile(tok);$("dashboard").classList.add("hidden");$("publicPage").classList.remove("hidden");if(!p){$("publicName").textContent=t("notFound");return}current=p;setLang(p.personLang||lang);$("publicName").textContent=p.name;$("publicMessage").textContent=p.message;if(p.showPhone&&p.phone){$("publicPhoneBox").classList.remove("hidden");$("publicPhone").textContent=p.phone;$("callLink").href="tel:"+p.phone.replace(/[^\d+]/g,"")}else{$("publicPhoneBox").classList.add("hidden")}}
-$("profileForm").addEventListener("submit",e=>{e.preventDefault();const p={token:token(),name:$("name").value.trim(),personLang:$("personLang").value,message:$("message").value.trim(),phone:$("phone").value.trim(),showPhone:$("showPhone").checked};localStorage.setItem("fms:"+p.token,JSON.stringify(p));current=p;$("emptyQr").classList.add("hidden");$("qrResult").classList.remove("hidden");$("qrcode").innerHTML="";const url=getUrl(p.token);new QRCode($("qrcode"),{text:url,width:180,height:180,correctLevel:QRCode.CorrectLevel.M});$("profileUrl").textContent=url;$("eventLog").textContent=t("saved");});
+function setAuthView(user){
+ activeUser=user||null;
+ $("authPanel").classList.toggle("hidden",!!user);
+ $("dashboard").classList.toggle("hidden",!user);
+ if(user) $("authStatus").textContent="Angemeldet: "+user.email;
+}
+$("signIn").onclick=async()=>{const email=$("authEmail").value.trim(),password=$("authPassword").value;const {data,error}=await sb.auth.signInWithPassword({email,password});$("authStatus").textContent=error?error.message:"Anmeldung erfolgreich.";if(data.user)setAuthView(data.user)};
+$("signUp").onclick=async()=>{const email=$("authEmail").value.trim(),password=$("authPassword").value;if(password.length<8){$("authStatus").textContent="Bitte ein Passwort mit mindestens 8 Zeichen eingeben.";return}const {data,error}=await sb.auth.signUp({email,password});$("authStatus").textContent=error?error.message:"Konto erstellt. Falls E-Mail-Bestätigung aktiviert ist, bitte zuerst den Link in der E-Mail anklicken.";if(data.session&&data.user)setAuthView(data.user)};
+$("signOut").onclick=async()=>{await sb.auth.signOut();setAuthView(null)};
+async function showPublic(tok){
+ $("dashboard").classList.add("hidden");$("authPanel").classList.add("hidden");$("publicPage").classList.remove("hidden");
+ $("publicName").textContent="…";$("publicMessage").textContent="";$("publicPhoneBox").classList.add("hidden");
+ const {data,error}=await sb.rpc("lookup_qr",{p_token:tok});
+ if(error||!data||data.error){$("publicName").textContent=t("notFound");return}
+ current={token:tok,...data};
+ setLang(data.preferred_language||lang);
+ $("publicName").textContent=data.display_name||"";
+ $("publicMessage").textContent=data.help_message||"";
+ if(data.caregiver_phone){$("publicPhoneBox").classList.remove("hidden");$("publicPhone").textContent=data.caregiver_phone;$("callLink").href="tel:"+data.caregiver_phone.replace(/[^\d+]/g,"")}
+}
+$("profileForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ if(!activeUser){$("eventLog").textContent="Bitte zuerst anmelden.";return}
+ const tok=token(),hash=await hashToken(tok);
+ const profile={owner_id:activeUser.id,qr_token_hash:hash,display_name:$("name").value.trim(),preferred_language:$("personLang").value,help_message:$("message").value.trim(),caregiver_phone:$("phone").value.trim()||null,show_caregiver_phone:$("showPhone").checked,status:"active"};
+ const {error}=await sb.from("person_profiles").insert(profile);
+ if(error){$("eventLog").textContent="Fehler: "+error.message;return}
+ current={token:tok,...profile};$("emptyQr").classList.add("hidden");$("qrResult").classList.remove("hidden");$("qrcode").innerHTML="";
+ const url=getUrl(tok);new QRCode($("qrcode"),{text:url,width:180,height:180,correctLevel:QRCode.CorrectLevel.M});
+ $("profileUrl").textContent=url;$("eventLog").textContent="Profil sicher in Supabase gespeichert. QR-Code erstellt.";
+});
 $("copyLink").onclick=async()=>{if(!current)return;await navigator.clipboard.writeText(getUrl(current.token));$("eventLog").textContent=t("copied")};
 $("openPublic").onclick=()=>{if(current)showPublic(current.token)};
 $("downloadQr").onclick=()=>{const canvas=$("qrcode").querySelector("canvas");const img=$("qrcode").querySelector("img");const a=document.createElement("a");a.href=canvas?canvas.toDataURL("image/png"):img.src;a.download="findme-safe-qr.png";a.click()};
-$("simulate").onclick=()=>{$("eventLog").textContent=current?t("simulated"):t("noProfile")};
-$("back").onclick=()=>{$("publicPage").classList.add("hidden");$("dashboard").classList.remove("hidden")};
+$("simulate").onclick=()=>{$("eventLog").textContent=current?"QR-Profil ist gespeichert. Für echte Benachrichtigungen muss noch ein Benachrichtigungsdienst eingerichtet werden.":t("noProfile")};
+$("back").onclick=async()=>{$("publicPage").classList.add("hidden");const {data}=await sb.auth.getUser();setAuthView(data.user)};
 $("shareLocation").onclick=()=>{const s=$("locationStatus");s.textContent=t("locating");if(!navigator.geolocation){s.textContent=t("locationDenied");return}navigator.geolocation.getCurrentPosition(pos=>{s.textContent=t("locationReady")+" ("+pos.coords.latitude.toFixed(3)+", "+pos.coords.longitude.toFixed(3)+")"},()=>s.textContent=t("locationDenied"),{enableHighAccuracy:false,timeout:10000})};
-const params=new URLSearchParams(location.search);if(params.has("profile"))showPublic(params.get("profile"));else setLang("de");
+const params=new URLSearchParams(location.search);
+if(params.has("profile")){showPublic(params.get("profile"));}else{
+ setLang("de");
+ sb.auth.getSession().then(({data})=>setAuthView(data.session?.user||null));
+ sb.auth.onAuthStateChange((_event,session)=>{if(!params.has("profile"))setAuthView(session?.user||null)});
+}
 </script>
 </body></html>
